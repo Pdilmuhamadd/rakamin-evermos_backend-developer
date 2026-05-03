@@ -12,6 +12,6 @@ type LogProduk struct {
 	Deskripsi     string    `json:"deskripsi" gorm:"type:text"`
 	CreatedAt     time.Time `json:"created_at"`
 	UpdatedAt     time.Time `json:"updated_at"`
-	IdToko        int       `json:"id_toko"`
-	IdCategory    int       `json:"id_category"`
+	IdToko        uint      `json:"id_toko"`
+	IdCategory    uint      `json:"id_category"`
 }

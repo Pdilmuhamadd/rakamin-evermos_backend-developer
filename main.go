@@ -11,6 +11,8 @@ func main() {
 
 	app := fiber.New()
 
+	app.Static("/public", "./public")
+
 	routes.SetupRoutes(app)
 
 	app.Listen(":3000")

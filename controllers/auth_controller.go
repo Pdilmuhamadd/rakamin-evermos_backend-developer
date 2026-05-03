@@ -28,3 +28,31 @@ func Register(c *fiber.Ctx) error {
 		"message": "Berhasil Register dan Toko Otomatis Dibuat",
 	})
 }
+
+func Login(c *fiber.Ctx) error {
+	var request struct {
+		Email     string `json:"email"`
+		KataSandi string `json:"kata_sandi"`
+	}
+
+	if err := c.BodyParser(&request); err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"status":  "error",
+			"message": "Format Data Tidak Valdi",
+		})
+	}
+
+	token, err := services.LoginUser(request.Email, request.KataSandi)
+	if err != nil {
+		return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{
+			"status":  "error",
+			"message": err.Error(),
+		})
+	}
+
+	return c.Status(fiber.StatusOK).JSON(fiber.Map{
+		"status":  "success",
+		"message": "Berhasil Login",
+		"token":   token,
+	})
+}

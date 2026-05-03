@@ -37,3 +37,11 @@ func CreateUserAndToko(user *models.User, namaToko string) error {
 
 	return tx.Commit().Error
 }
+
+func FindUserByEmail(email string) (*models.User, error) {
+	var user models.User
+	if err := config.DB.Where("email = ?", email).First(&user).Error; err != nil {
+		return nil, errors.New("email tidak terdaftar")
+	}
+	return &user, nil
+}
