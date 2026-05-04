@@ -23,15 +23,15 @@ func ConnectDB() {
 	log.Println("Berhasil Terhubung ke Database MySQL!!!")
 
 	err = DB.AutoMigrate(
-		&models.Alamat{},
+		&models.User{},
 		&models.Category{},
-		&models.DetailTrx{},
+		&models.Toko{},
+		&models.Alamat{},
+		&models.Produk{},
 		&models.FotoProduk{},
 		&models.LogProduk{},
-		&models.Produk{},
-		&models.Toko{},
 		&models.Trx{},
-		&models.User{},
+		&models.DetailTrx{},
 	)
 	if err != nil {
 		log.Fatal("Gagal melakukan migrasi database: ", err)
