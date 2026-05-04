@@ -8,7 +8,7 @@ import (
 )
 
 type DetailTrxInput struct {
-	IdProduk  uint `json:"id_produk"`
+	IdProduk  uint `json:"product_id"`
 	Kuantitas int  `json:"kuantitas"`
 }
 

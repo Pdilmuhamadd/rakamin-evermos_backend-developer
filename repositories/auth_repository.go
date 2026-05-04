@@ -40,7 +40,7 @@ func CreateUserAndToko(user *models.User, namaToko string) error {
 
 func FindUserByNoTelp(noTelp string) (*models.User, error) {
 	var user models.User
-	if err := config.DB.Where("notelp = ?", noTelp).First(&user).Error; err != nil {
+	if err := config.DB.Where("no_telp = ?", noTelp).First(&user).Error; err != nil {
 		return nil, errors.New("No Telp atau kata sandi salah")
 	}
 	return &user, nil

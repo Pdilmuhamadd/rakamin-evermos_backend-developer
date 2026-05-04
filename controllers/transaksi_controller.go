@@ -9,14 +9,16 @@ import (
 	"github.com/gofiber/fiber/v2"
 )
 
+type TrxRequest struct {
+	AlamatKirim uint                          `json:"alamat_kirim"`
+	MethodBayar string                        `json:"method_bayar"`
+	DetailTrx   []repositories.DetailTrxInput `json:"detail_trx"`
+}
+
 func BuatTransaksi(c *fiber.Ctx) error {
 	IdUser := c.Locals("id_user").(uint)
 
-	var request struct {
-		AlamatPengiriman uint                          `json:"alamat_pengiriman"`
-		MethodBayar      string                        `json:"method_bayar"`
-		DetailTrx        []repositories.DetailTrxInput `json:"detail_trx"`
-	}
+	var request TrxRequest
 
 	if err := c.BodyParser(&request); err != nil {
 		return c.Status(400).JSON(fiber.Map{
@@ -36,7 +38,7 @@ func BuatTransaksi(c *fiber.Ctx) error {
 		})
 	}
 
-	trxID, err := services.BuatTransaksiBaru(IdUser, request.AlamatPengiriman, request.MethodBayar, request.DetailTrx)
+	trxID, err := services.BuatTransaksiBaru(IdUser, request.AlamatKirim, request.MethodBayar, request.DetailTrx)
 	if err != nil {
 		return c.Status(500).JSON(fiber.Map{
 			"status":  false,

@@ -1,30 +1,32 @@
 package middlewares
 
 import (
-	"strings"
-
 	"github.com/gofiber/fiber/v2"
 	"github.com/golang-jwt/jwt/v5"
 )
 
 func Protected() fiber.Handler {
 	return func(c *fiber.Ctx) error {
-		authHeader := c.Get("Authorization")
-		if authHeader == "" || !strings.HasPrefix(authHeader, "Bearer ") {
+		tokenString := c.Get("token")
+		if tokenString == "" {
 			return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{
-				"message": "Akses Ditolak, Tidak Ada Token",
+				"status":  false,
+				"message": "Failed to POST data",
+				"errors":  []string{"Unauthorized"},
+				"data":    nil,
 			})
 		}
 
-		tokenString := strings.TrimPrefix(authHeader, "Bearer ")
-
 		token, err := jwt.Parse(tokenString, func(token *jwt.Token) (interface{}, error) {
-			return []byte("evermos_secret_ky"), nil
+			return []byte("evermos-secret-key"), nil
 		})
 
 		if err != nil || !token.Valid {
 			return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{
-				"message": "Token Tidak Valid atau Expired",
+				"status":  false,
+				"message": "Failed to POST data",
+				"errors":  []string{"Unauthorized"},
+				"data":    nil,
 			})
 		}
 
@@ -40,8 +42,11 @@ func AdminOnly() fiber.Handler {
 	return func(c *fiber.Ctx) error {
 		isAdmin := c.Locals("is_admin").(bool)
 		if !isAdmin {
-			return c.Status(fiber.StatusForbidden).JSON(fiber.Map{
-				"message": "Khusus Admin, Akses Ditolak",
+			return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{
+				"status":  false,
+				"message": "Failed to POST data",
+				"errors":  []string{"Unauthorized"},
+				"data":    nil,
 			})
 		}
 		return c.Next()
