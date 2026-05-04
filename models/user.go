@@ -5,7 +5,7 @@ import "time"
 type User struct {
 	ID           uint      `json:"id" gorm:"primaryKey"`
 	Nama         string    `json:"nama" gorm:"type:varchar(255)"`
-	KataSandi    string    `json:"-" gorm:"type:varchar(255);not null"`
+	KataSandi    string    `json:"kata_sandi" gorm:"type:varchar(255);not null"`
 	NoTelp       string    `json:"no_telp" gorm:"type:varchar(255);unique;not null"`
 	TanggalLahir time.Time `json:"tanggal_lahir" gorm:"type:date"`
 	JenisKelamin string    `json:"jenis_kelamin" gorm:"type:varchar(255)"`

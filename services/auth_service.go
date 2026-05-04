@@ -26,15 +26,15 @@ func RegisterUser(user *models.User) error {
 	return repositories.CreateUserAndToko(user, namaToko)
 }
 
-func LoginUser(email string, password string) (string, error) {
-	user, err := repositories.FindUserByEmail(email)
+func LoginUser(noTelp string, password string) (*models.User, string, error) {
+	user, err := repositories.FindUserByNoTelp(noTelp)
 	if err != nil {
-		return "", err
+		return nil, "", err
 	}
 
 	err = bcrypt.CompareHashAndPassword([]byte(user.KataSandi), []byte(password))
 	if err != nil {
-		return "", errors.New("kata sandi salah")
+		return nil, "", errors.New("No Telp atau kata sandi salah")
 	}
 
 	claims := jwt.MapClaims{
@@ -44,10 +44,10 @@ func LoginUser(email string, password string) (string, error) {
 	}
 
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
-	t, err := token.SignedString([]byte("evermos_secret_ky"))
+	t, err := token.SignedString([]byte("evermos-secret-key"))
 	if err != nil {
-		return "", err
+		return nil, "", err
 	}
 
-	return t, nil
+	return user, t, nil
 }

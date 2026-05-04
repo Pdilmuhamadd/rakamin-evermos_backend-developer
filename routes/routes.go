@@ -7,31 +7,51 @@ import (
 )
 
 func SetupRoutes(app *fiber.App) {
-	api := app.Group("/api")
+	api := app.Group("/api/v1")
 
 	auth := api.Group("/auth")
 	auth.Post("/register", controllers.Register)
 	auth.Post("/login", controllers.Login)
 
-	protected := api.Group("/", middlewares.Protected())
+	user := api.Group("/user", middlewares.Protected())
+	user.Get("/", controllers.GetMyProfile)
+	user.Put("/", controllers.UpdateMyProfile)
 
-	protected.Get("/users/my-profile", controllers.GetMyProfile)
-	protected.Put("/users/my-profile", controllers.UpdateMyProfile)
+	user.Post("/alamat", controllers.TambahAlamat)
+	user.Get("/alamat", controllers.GetAlamatKu)
+	user.Get("/alamat/:id", controllers.GetAlamatByID)
+	user.Put("/alamat/:id", controllers.UpdateAlamat)
+	user.Delete("/alamat/:id", controllers.DeleteAlamat)
 
-	protected.Get("/toko/my-toko", controllers.GetMyToko)
-	protected.Put("/toko/my-toko", controllers.UpdateMyToko)
+	toko := api.Group("/toko")
+	toko.Get("/", controllers.GetAllToko)
+	toko.Get("/my", middlewares.Protected(), controllers.GetMyToko)
+	toko.Get(":id_toko", controllers.GetTokoByID)
+	toko.Put("/:id_toko", middlewares.Protected(), controllers.UpdateMyToko)
 
-	protected.Post("/alamat", controllers.TambahAlamat)
-	protected.Get("/alamat", controllers.GetAlamat)
+	api.Get("/category", middlewares.Protected(), controllers.GetSemuaCategory)
+	api.Get("/category/:id", middlewares.Protected(), controllers.GetCategoryByID)
 
-	api.Get("/category", controllers.GetSemuaCategory)
+	adminOnly := api.Group("/category", middlewares.Protected(), middlewares.AdminOnly())
+	adminOnly.Post("/", controllers.TambahCategory)
+	adminOnly.Put("/:id", controllers.UpdateCategory)
+	adminOnly.Delete("/:id", controllers.DeleteCategory)
 
-	adminOnly := api.Group("/admin", middlewares.Protected(), middlewares.AdminOnly())
-	adminOnly.Post("/category", controllers.TambahCategory)
+	api.Get("/product", controllers.GetSemuaProduk)
+	api.Get("/product/:id", controllers.GetProdukByID)
 
-	api.Get("/produk", controllers.GetSemuaProduk)
-	protected.Post("/produk", controllers.TambahProduk)
+	api.Post("/product", middlewares.Protected(), controllers.TambahProduk)
+	api.Put("/product/:id", middlewares.Protected(), controllers.UpdateProduk)
+	api.Delete("/product/:id", middlewares.Protected(), controllers.DeleteProduk)
 
-	protected.Post("/transaksi", controllers.BuatTransaksi)
-	protected.Get("/transaksi", controllers.GetRiwayatTransaksi)
+	trx := api.Group("/trx", middlewares.Protected())
+	trx.Post("/", controllers.BuatTransaksi)
+	trx.Get("/", controllers.GetRiwayatTransaksi)
+	trx.Get("/:id", controllers.GetTrxByID)
+
+	provcity := api.Group("/provcity")
+	provcity.Get("/listprovincies", controllers.GetListProvinces)
+	provcity.Get("/listcities/:prov_id", controllers.GetListCities)
+	provcity.Get("/detailprovince/:prov_id", controllers.GetDetailProvince)
+	provcity.Get("/detailcity/:city_id", controllers.GetDetailCity)
 }
